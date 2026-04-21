@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Order Form</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            width: 95%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        #terms {
+            width: 10%;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            margin-top: 5px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Science Project Pre-Order</h2>
+        <p>
+            K.A.A.G.A.P.A.Y (Knowledge Based Apparatus for Adaptive Guardianship and Patient Assessment Yield) is a smart,
+            portable hospital device connected to a web-based platform designed to support both patients and healthcare
+            workers. Built on the ESP32—a microcontroller with integrated Wi-Fi and Bluetooth—and paired with a web platform
+            developed using HTML, CSS, and JavaScript, the system offers customizable automated reminders, one-way
+            communication, SOS and assistance buttons, calming music, fall detection, and safe-zone alerts.
+        </p>
+
+        <!-- Error Message Area -->
+        <div id="errorMsg" class="error"></div>
+
+        <form onsubmit="return handleOrder()">
+            <label>Name:</label>
+            <input type="text" id="name">
+
+            <label>Product:</label>
+            <select id="variant">
+                <option value="">Select</option>
+                <option value="value1">Hospital-Use (PHP 4000)</option>
+                <option value="value2">Home-Use (PHP 3000)</option>
+            </select>
+
+            <label>Quantity:</label>
+            <input type="number" id="quantity">
+
+            <label>Pickup Method:</label>
+            <select id="pickup">
+                <option value="">Select</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Meetup">Meetup</option>
+            </select>
+
+            <label>Address (for delivery only):</label>
+            <input type="text" id="address">
+
+            <label>
+                <input type="checkbox" id="terms"> I accept terms
+            </label>
+            <br><br>
+
+            <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+
+    <script>
+        // COOKIE FUNCTIONS
+        function setCookie(key, value, maxAgeSeconds) {
+            let cookieStr = key + "=" + encodeURIComponent(value) + ";";
+            if (maxAgeSeconds > -1) {
+                cookieStr += "max-age=" + maxAgeSeconds + ";";
+            }
+            cookieStr += "path=/";  // cookie visible across all pages
+            document.cookie = cookieStr;
+        }
+
+        function getCookie(key) {
+            let keyEq = key + "=";
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let c = cookies[i].trim();
+                if (c.indexOf(keyEq) === 0) {
+                    return decodeURIComponent(c.substring(keyEq.length));
+                }
+            }
+            return null;
+        }
+
+        function deleteCookie(key) {
+            document.cookie = key + "=; max-age=0; path=/";
+        }
+
+        // MAIN SUBMIT HANDLER
+        function handleOrder() {
+            document.getElementById("errorMsg").innerHTML = "";
+            let isValid = true;
+
+            let name = document.getElementById("name").value.trim();
+            let variant = document.getElementById("variant").value;
+            let quantity = parseInt(document.getElementById("quantity").value, 10);
+            let pickup = document.getElementById("pickup").value;
+            let address = document.getElementById("address").value.trim();
+            let terms = document.getElementById("terms").checked;
+
+            // Validation
+            if (!name) {
+                document.getElementById("errorMsg").innerHTML += "<br>Name is required.";
+                isValid = false;
+            }
+
+            if (!variant) {
+                document.getElementById("errorMsg").innerHTML += "<br>Variant is required.";
+                isValid = false;
+            }
+
+            if (!quantity) {
+                document.getElementById("errorMsg").innerHTML += "<br>Quantity is required.";
+                isValid = false;
+            }
+
+            if (quantity == 0) {
+                document.getElementById("errorMsg").innerHTML += "<br>Quantity must not be zero.";
+                isValid = false;
+            }
+
+            if (!pickup) {
+                document.getElementById("errorMsg").innerHTML += "<br>Pickup is required.";
+                isValid = false;
+            }
+
+            if (pickup == "Delivery") {
+                if (!address) {
+                    document.getElementById("errorMsg").innerHTML += "<br>Address is required (You have chosen delivery).";
+                    isValid = false;
+                }
+            }
+
+            if (!terms) {
+                document.getElementById("errorMsg").innerHTML += "<br>Please agree to the terms.";
+                isValid = false;
+            }
+
+            if (isValid == true) {
+                setCookie("name", name, 3600);
+                localStorage.setItem("variant", variant);
+                localStorage.setItem("quantity", quantity);
+                localStorage.setItem("pickup", pickup);
+                if (pickup == "Delivery") {
+                    localStorage.setItem("address", address);
+                }
+
+                window.location.href = "summary.html";
+            }
+
+            return false;
+        }
+
+        // LOAD PREVIOUS ORDER
+        function loadPreviousOrder() {
+            let name = getCookie("name");
+            let variant = localStorage.getItem("variant");
+            let quantity = localStorage.getItem("quantity");
+            let pickup = localStorage.getItem("pickup");
+            let address = localStorage.getItem("address");
+
+            if (name || variant || quantity || pickup || address) {
+                if (name) {
+                    document.getElementById("name").value = name;
+                }
+                if (variant) {
+                    document.getElementById("variant").value = variant;
+                }
+                if (quantity) {
+                    document.getElementById("quantity").value = quantity;
+                }
+                if (pickup) {
+                    document.getElementById("pickup").value = pickup;
+                }
+                if (address) {
+                    document.getElementById("address").value = address;
+                }
+            } else {
+                alert("No previous order data found.");
+            }
+        }
+    </script>
+</body>
+</html>

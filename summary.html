@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Order Summary:</h2>
+        <p id="name"></p>
+        <p id="variant"></p>
+        <p id="quantity"></p>
+        <p id="totalAmount"></p>
+        <p id="pickup"></p>
+        <p id="address"></p>
+        <p>Thank you for shopping for a brighter future!</p>
+    </div>
+
+    <script>
+        // Helper to read cookies
+        function getCookie(name) {
+            let keyEq = name + "=";
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let c = cookies[i].trim();
+                if (c.indexOf(keyEq) === 0) {
+                    return c.substring(keyEq.length);
+                }
+            }
+        }
+
+        // Retrieve stored values
+        let name = getCookie("name"); // cookie set in form
+        let variant = localStorage.getItem("variant");
+        let quantity = parseInt(localStorage.getItem("quantity"), 10);
+        let pickup = localStorage.getItem("pickup");
+        let address = localStorage.getItem("address");
+
+        if (variant == "value1") {
+            price = 4000;
+            prodName = "Hospital-Use (PHP4000)";
+        } else {
+            price = 3000;
+            prodName = "Home-Use (PHP3000)";
+        }
+
+        document.getElementById("name").innerText = "Name: " + name;
+        document.getElementById("variant").innerText = "Product Name: K.A.A.G.A.P.A.Y. " + prodName;
+        document.getElementById("quantity").innerText = "Quantity: " + quantity;
+        document.getElementById("totalAmount").innerText = "Total Amount: " + quantity * price;
+        document.getElementById("pickup").innerText = "Pick-Up Method: " + pickup;
+        document.getElementById("address").innerText = "Address: " + address;
+    </script>
+
+</body>
+</html>
